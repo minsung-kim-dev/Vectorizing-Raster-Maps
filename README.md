@@ -196,11 +196,25 @@ The color-threshold baseline does not need explicit training and can be found in
 
 ## Evaluation
 
+Each of the model has their own specific evaluation scripts stored in an `evaluation` folder. The naming convention is as follows:
+
 - `predict_and_evaluate.sh` (stage 1) and `predict_and_evaluate_stage2.sh`: run the Raster2Seq `eval.py` on a checkpoint
 - `parallel_evaluation.sh`: same process as above, but splits the set of images into K parts to speed up evaluation. Evaluates images in in parallel and then combines them. Each part is weighted by the number of images in which it appears.
-- `create_latex_table.py`: turns the results into LaTeX tables that we can paste into the report.
 
-The color threshold baseline has its own evaluation script `eval_baseline.py`.
+Additional files:
+- `create_latex_table.py`: turns the results into LaTeX tables that we can paste into the report.
+- `combine_tuning_logs.py`: creates the set of plot with epochs on the x-axis and validation metrics on the y-axis
+- `identify_best_imape.py`: script to identify the top-performing and bottom-performing images by F1 score
+
+The color threshold baseline has its own evaluation script `eval_baseline.py`. To run this script, one needs to be in the Raster2Seq repo:
+
+```shell
+python eval_baseline.py --dataset_root <coco dataset> --vrm_repo ../Vectorizing-Raster-Maps \
+        --per_label --out <output dir>/results.txt --save_dir <output dir>
+```
+
+### RoomFormer
+RoomFormer is on its own [branch](https://github.com/minsung-kim-dev/Vectorizing-Raster-Maps/tree/roomformer-osm) in a folder called `roomformer`. See [`roomformer/README.md`](https://github.com/minsung-kim-dev/Vectorizing-Raster-Maps/blob/roomformer-osm/roomformer/README.md).
 
 ### Generative AI Statement
 Claude Code (Opus 5.5) and ChatGPT (GPT 6.2 Astra) assisted with writing code and debugging errors.
