@@ -8,9 +8,10 @@ The next few sections describe the setup of the repository, installation, and ho
 
 ![diagram of raster2seq](diagrams/diagram_combined.png)
 
-Skip to the [Training](#training) section to understand how to train and evaluate the models.
+To scroll through examples of predictions on the test set from the best model, you can view them 
+[here](https://jennahgosciak.github.io/Vectorizing-Raster-Maps/website/predictions.html).
 
-*Note: Generative AI is statement [here](#generative-ai-statement).*
+Skip to the [Training](#training) section to understand how to train and evaluate the models.
 
 ## Installation
 
