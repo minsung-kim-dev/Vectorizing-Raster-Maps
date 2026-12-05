@@ -185,6 +185,9 @@ All training of the Raster2Seq models is done via bash scripts stored in `tools/
 **Original Raster2Seq**
 
 1. `tools/raster2seq_original/training/train_osm_original.sh`: stage 1 for the original Raster2Seq model, which learns to predict polygon outlines without semantic labels.
+2. `tools/raster2seq_original/training/finetune_osm_original.sh` starts from the color Stage 1 checkpoint and fine-tunes the model to predict both polygon outlines and semantic labels such as `building` and `street`.
+3. `tools/raster2seq_original/training/train_osm_original_grayscale.sh` runs Stage 1 on grayscale versions of the same map images, using the same polygon annotations as the color run.
+4. `tools/raster2seq_original/training/finetune_osm_original_grayscale.sh` starts from the grayscale Stage 1 checkpoint and fine-tunes the model to predict both polygon outlines and semantic labels on grayscale maps.
 
 **Modified Raster2Seq**
 
@@ -196,15 +199,22 @@ The color-threshold baseline does not need explicit training and can be found in
 
 ## Evaluation
 
-Each of the model has their own specific evaluation scripts stored in an `evaluation` folder. The naming convention is as follows:
+The original and modified Raster2Seq models each have their own `evaluation` folder.
+
+**Original Raster2Seq**
+
+- `run_color_eval.sh` evaluates a checkpoint on the color test set. Pass `1` for Stage 1 or `2` for Stage 2. Stage 1 uses `width_stage1.py` to classify predicted outlines as lines or polygons.
+- `evaluate_original_grayscale.py` evaluates both grayscale-trained checkpoints on the grayscale test set.
+
+**Modified Raster2Seq**
 
 - `predict_and_evaluate.sh` (stage 1) and `predict_and_evaluate_stage2.sh`: run the Raster2Seq `eval.py` on a checkpoint
-- `parallel_evaluation.sh`: same process as above, but splits the set of images into K parts to speed up evaluation. Evaluates images in in parallel and then combines them. Each part is weighted by the number of images in which it appears.
+- `parallel_evaluation.sh`: same process as above, but splits the set of images into K parts to speed up evaluation. Evaluates images in parallel and then combines them. Each part is weighted by the number of images in which it appears.
 
 Additional files:
 - `create_latex_table.py`: turns the results into LaTeX tables that we can paste into the report.
 - `combine_tuning_logs.py`: creates the set of plot with epochs on the x-axis and validation metrics on the y-axis
-- `identify_best_imape.py`: script to identify the top-performing and bottom-performing images by F1 score
+- `identify_best_image.py`: script to identify the top-performing and bottom-performing images by F1 score
 
 The color threshold baseline has its own evaluation script `eval_baseline.py`. To run this script, one needs to be in the Raster2Seq repo:
 
