@@ -179,7 +179,7 @@ Files in `_scratch` include ad-hoc work and additional testing. These should not
 
 Importantly, all training and evaluation functions call methods directly from Raster2Seq. Ensure you have the correct [forked repository](https://github.com/jennahgosciak/Raster2Seq).
 
-All training of the Raster2Seq models is done via bash scripts stored in `tools/[model_name]/training/` and `tools/[model_name]/evaluation/`, where `[model_name]` is `raster2seq_original` or `raster2seq_modified`. Raster2Seq is trained in two stages: `train_*.sh` scripts implement the first stage of training while `finetune_*.sh` implement the second stage.
+All training of the Raster2Seq models is done via bash scripts stored in `tools/[model_name]/training/` and `tools/[model_name]/evaluation/` (e.g., `[model_name]` is `raster2seq_original` or `raster2seq_modified`). We separate scripts into model-specific folders and differentiate between training and evaluation. Raster2Seq is trained in two stages: `train_*.sh` scripts implement the first stage of training while `finetune_*.sh` implement the second stage.
 
 **Original Raster2Seq**
 
@@ -198,17 +198,6 @@ The color-threshold baseline does not need explicit training and can be found in
 
 ## Evaluation
 
-<<<<<<< HEAD
-Each model has its own evaluation scripts stored in an `evaluation` folder. The naming convention is as follows:
-
-- `predict_and_evaluate.sh` (stage 1) and `predict_and_evaluate_stage2.sh`: run the Raster2Seq `eval.py` on a checkpoint
-- `parallel_evaluation.sh`: same process as above, but splits the set of images into K parts to speed up evaluation. Evaluates the parts in parallel and then combines the parts' results, weighting each by its number of images.
-
-Additional files:
-- `tools/create_latex_table.py`: turns the results into LaTeX tables that we can paste into the report.
-- `tools/combine_tuning_logs.py`: creates the set of plots with epochs on the x-axis and validation metrics on the y-axis
-- `identify_best_image.py` (in `tools/raster2seq_modified/evaluation/`): script to identify the top-performing and bottom-performing images by F1 score
-=======
 The original and modified Raster2Seq models each have their own `evaluation` folder.
 
 **Original Raster2Seq**
@@ -225,7 +214,6 @@ Additional files:
 - `create_latex_table.py`: turns the results into LaTeX tables that we can paste into the report.
 - `combine_tuning_logs.py`: creates the set of plot with epochs on the x-axis and validation metrics on the y-axis
 - `identify_best_image.py`: script to identify the top-performing and bottom-performing images by F1 score
->>>>>>> 0c9b9217248d66a25cf50770f37a98e5f4393c24
 
 The color threshold baseline has its own evaluation script `eval_baseline.py`. To run this script, one needs to be in the Raster2Seq repo:
 
