@@ -63,7 +63,7 @@ which python   # ~/miniconda3/envs/raster2seq/bin/python
 
 ### 3. Repos
 
-Important: ensure that the (forked) Raster2Seq repository is stored adjacent to the 
+Important: ensure that the (forked) Raster2Seq repository is stored adjacent:
 ```bash
 cd ~
 git clone https://github.com/jennahgosciak/Raster2Seq.git
