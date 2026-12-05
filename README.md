@@ -14,14 +14,13 @@ The next few sections describe the setup of the repository, installation, and ho
 
 Skip to the [Training](#training) section to understand how to train and evaluate the models.
 
-*Note: Generative AI is statement [here](#generative-ai-statement).*
+*Note: The generative AI statement is [here](#generative-ai-statement).*
 
 ## Installation
 
-- Clone [Raster2Seq](https://github.com/Cornell-VAILab/Raster2Seq) next to this repo (`../Raster2Seq`), at the commit this project is tested with:
+- Clone the [forked Raster2Seq](https://github.com/jennahgosciak/Raster2Seq) next to this repo (`../Raster2Seq`):
   ```shell
-  git clone https://github.com/Cornell-VAILab/Raster2Seq.git ../Raster2Seq
-  git -C ../Raster2Seq checkout a6c4e27   # 2026-06-02
+  git clone https://github.com/jennahgosciak/Raster2Seq.git ../Raster2Seq
   ```
 - Create an environment:
   ```shell
@@ -31,7 +30,7 @@ Skip to the [Training](#training) section to understand how to train and evaluat
 - Install pytorch and required libraries:
   ```shell
   # adjust the cuda version accordingly (omit --index-url on macOS / CPU)
-  pip install torch==2.3.1 torchvision==0.18.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cu118
+  pip install torch==2.3.1 torchvision==0.18.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cu121
   pip install -r requirements.txt
   ```
 - For training (GPU only), compile Raster2Seq's CUDA ops as described in its README.
@@ -144,34 +143,34 @@ data/coco_osm/
     └── train.json  val.json  test.json # COCO annotations (polygons and lines in PNG pixels)
 ```
 
-Splits: crops whose name starts with `<test_borough>_` form the test set; val is `--val_frac` of all crops, taken from the rest.
+Splits: crops whose name starts with `<test_prefix>_` form the test set; val is `--val_frac` of all crops, taken from the rest.
 
 **Flushing test set.** The current data (`crops_flushing/` → `data/coco_osm_flushing`) is all Queens, with
 Flushing held out for testing. `make_boxes.py --test-nta flushing` names the boxes inside the Flushing NTAs
-`flushing_*` and keeps every other box from touching those NTAs; `--test_borough flushing` then sends
+`flushing_*` and keeps every other box from touching those NTAs; `--test_prefix flushing` then sends
 exactly those crops to test:
 
 ```shell
 python data_preprocess/make_boxes.py --n 2400 --min-m 125 --max-m 125 --boroughs queens \
   --test-frac 0.0834 --test-nta flushing --out data/nyc_boxes_flushing.csv
 python data_preprocess/create_coco_osm.py --data_root crops_flushing --output data/coco_osm_flushing \
-  --test_borough flushing
+  --test_prefix flushing
 ```
 
 Test boxes only need their center inside Flushing, so a few reach past its edge and slightly overlap train crops.
 
 Options:
-- `--test_borough` – name prefix of the test crops, e.g. `flushing` (default `queens`)
+- `--test_prefix` – name prefix of the test crops (default `flushing`)
 - `--val_frac` – val size as a fraction of all crops (default `0.1`)
 - `--min_area` – drop polygons smaller than this, in px² (default `20`)
-- `--simplify_tol` – shape simplification tolerance in px, `0` = off (default `1.0`)
+- `--simplify_tol` – shape simplification tolerance in px, `0` = off (default `2.0`)
 - `--line_buffer_px` – buffer radius in original PNG pixels for line features; must be positive (default: no buffering)
 
 ### 3. Defining labels
 
 Labels come from the fixed vocabulary `VOCAB` in `create_coco_osm.py` (e.g. `street`, `building`, `park`). Anything not listed becomes `unknown` / `unknown_line`. When training with labels, set `--semantic_classes` to the number of labels + 1. We hand-reviewed the vocabulary.
 
-`data/coco_osm/` is a large folder and can be regenerated with the command above. It is not tracked and should be included in the `.gitignore.`
+`data/coco_osm/` is a large folder and can be regenerated with the command above. It is not tracked and should be included in the `.gitignore`.
 
 Files in `_scratch` include ad-hoc work and additional testing. These should not be reviewed.
 
@@ -180,7 +179,7 @@ Files in `_scratch` include ad-hoc work and additional testing. These should not
 
 Importantly, all training and evaluation functions call methods directly from Raster2Seq. Ensure you have the correct [forked repository](https://github.com/jennahgosciak/Raster2Seq).
 
-All training of the Raster2Seq models is done via bash scripts stored in `tools/`. We separate scripts into model-specific folders and differentiate between training and evaluation. Raster2Seq is trained in two stages: `train_*.sh` scripts implement the first stage of training while `finetune_*.sh` implement the second stage.
+All training of the Raster2Seq models is done via bash scripts stored in `tools/[model_name]/training/` and `tools/[model_name]/evaluation/`, where `[model_name]` is `raster2seq_original` or `raster2seq_modified`. Raster2Seq is trained in two stages: `train_*.sh` scripts implement the first stage of training while `finetune_*.sh` implement the second stage.
 
 **Original Raster2Seq**
 
@@ -189,22 +188,22 @@ All training of the Raster2Seq models is done via bash scripts stored in `tools/
 **Modified Raster2Seq**
 
 
-1. `tools/train_osm.sh`: stage 1 for the modified Raster2Seq model, which learns shapes only (polygon vs. line).
-2. `tools/finetune_osm.sh`: stage 2, starts from stage 1 and learns the semantic labels along with an additional attention head.
+1. `tools/raster2seq_modified/training/train_osm.sh`: stage 1 for the modified Raster2Seq model, which learns shapes only (polygon vs. line).
+2. `tools/raster2seq_modified/training/finetune_osm.sh`: stage 2, starts from stage 1 and learns the semantic labels, with a geometry head and a semantic attention layer.
 
 The color-threshold baseline does not need explicit training and can be found in the `baselines/` folder.
 
 ## Evaluation
 
-Each of the model has their own specific evaluation scripts stored in an `evaluation` folder. The naming convention is as follows:
+Each model has its own evaluation scripts stored in an `evaluation` folder. The naming convention is as follows:
 
 - `predict_and_evaluate.sh` (stage 1) and `predict_and_evaluate_stage2.sh`: run the Raster2Seq `eval.py` on a checkpoint
-- `parallel_evaluation.sh`: same process as above, but splits the set of images into K parts to speed up evaluation. Evaluates images in in parallel and then combines them. Each part is weighted by the number of images in which it appears.
+- `parallel_evaluation.sh`: same process as above, but splits the set of images into K parts to speed up evaluation. Evaluates the parts in parallel and then combines the parts' results, weighting each by its number of images.
 
 Additional files:
-- `create_latex_table.py`: turns the results into LaTeX tables that we can paste into the report.
-- `combine_tuning_logs.py`: creates the set of plot with epochs on the x-axis and validation metrics on the y-axis
-- `identify_best_imape.py`: script to identify the top-performing and bottom-performing images by F1 score
+- `tools/create_latex_table.py`: turns the results into LaTeX tables that we can paste into the report.
+- `tools/combine_tuning_logs.py`: creates the set of plots with epochs on the x-axis and validation metrics on the y-axis
+- `identify_best_image.py` (in `tools/raster2seq_modified/evaluation/`): script to identify the top-performing and bottom-performing images by F1 score
 
 The color threshold baseline has its own evaluation script `eval_baseline.py`. To run this script, one needs to be in the Raster2Seq repo:
 
@@ -212,6 +211,8 @@ The color threshold baseline has its own evaluation script `eval_baseline.py`. T
 python eval_baseline.py --dataset_root <coco dataset> --vrm_repo ../Vectorizing-Raster-Maps \
         --per_label --out <output dir>/results.txt --save_dir <output dir>
 ```
+
+For grayscale images, add `--gray --tol 1` (tolerance tuned on the grayscale validation set).
 
 ### RoomFormer
 RoomFormer is on its own [branch](https://github.com/minsung-kim-dev/Vectorizing-Raster-Maps/tree/roomformer-osm) in a folder called `roomformer`. See [`roomformer/README.md`](https://github.com/minsung-kim-dev/Vectorizing-Raster-Maps/blob/roomformer-osm/roomformer/README.md).
