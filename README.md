@@ -3,7 +3,7 @@
 Jennah Gosciak (jrg377), Minsung Kim (mk2797), Sunishka Sil (ss4469)
 
 **You can scroll through examples of predictions from the best model on the test set
-[here](https://jennahgosciak.github.io/Vectorizing-Raster-Maps/predictions.html).**
+[here](https://jennahgosciak.github.io/Vectorizing-Raster-Maps/website/predictions.html).**
 
 
 The next few sections describe the setup of the repository, installation, and how to work with a virtual machine using Google Cloud. Note: many of the methods in this repository rely on an updated version of a [forked Raster2Seq repository](https://github.com/jennahgosciak/Raster2Seq). To see the diff between the two `master` branches, check [here](https://github.com/Cornell-VAILab/Raster2Seq/compare/Cornell-VAILab:master..jennahgosciak:master).
@@ -73,7 +73,7 @@ git clone <vectorizing-raster-maps repo URL>
 ### 4. Packages
 ```bash
 pip install torch==2.3.1 torchvision==0.18.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cu121
-pip install -r ~/vectorizing-raster-maps/requirements.txt
+pip install -r ~/Vectorizing-Raster-Maps/requirements.txt
 sudo apt-get install -y libcairo2          # for CairoSVG / render_omt.py
 nvcc --version || conda install -c nvidia cuda-toolkit=12.1 -y   # CUDA compiler for step 5
 pip check
@@ -93,14 +93,11 @@ wandb login   # paste the API key
 `main_ddp.py` saves the key to `wandb_keys/<user>_wandb.key` in the folder it runs from; keep `wandb_keys/` in `.gitignore`.
 
 ### 7. Data
-Data is not in git. It should be transferred via scp:
+Data is not in git. It should be transferred via scp or gcloud:
 ```bash
 gcloud compute scp data/coco_osm_mini.zip <vm-name>:~/vectorizing-raster-maps/data/ --zone <zone>
 ```
 Then `unzip` it on the VM.
-
-Optional: `plotly_get_chrome` to save `plot_floor.py --compute_stats` histograms.
-
 
 ## Data processing
 
