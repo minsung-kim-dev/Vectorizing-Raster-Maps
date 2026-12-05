@@ -8,7 +8,7 @@ Jennah Gosciak (jrg377), Minsung Kim (mk2797), Sunishka Sil (ss4469)
 
 The next few sections describe the setup of the repository, installation, and how to work with a virtual machine using Google Cloud. Note: many of the methods in this repository rely on an updated version of a [forked Raster2Seq repository](https://github.com/jennahgosciak/Raster2Seq). To see the diff between the two `master` branches, check [here](https://github.com/Cornell-VAILab/Raster2Seq/compare/Cornell-VAILab:master..jennahgosciak:master).
 
-**Proposed architecture changes/contribution:** A high level overview of our decoder architecture (contrasted with the original Raster2Seq architecture) is shown here. These changes have been made directly to the forked repository shown above.
+**Proposed architecture changes/contribution:** A high level overview of our decoder architecture (contrasted with the original Raster2Seq architecture) is shown here. These changes have been made directly to the forked repository shown above along with extensive changes to the evaluation process, which includes disaggregating evaluation by lines, polygons, and semantic classes.
 
 ![diagram of raster2seq](diagrams/diagram_combined.png)
 
@@ -146,7 +146,7 @@ data/coco_osm/
 Splits: crops whose name starts with `<test_prefix>_` form the test set; val is `--val_frac` of all crops, taken from the rest.
 
 **Flushing test set.** The current data (`crops_flushing/` → `data/coco_osm_flushing`) is all Queens, with
-Flushing held out for testing. `make_boxes.py --test-nta flushing` generates test-set crops in different Flushing neighborhoods with the prefix `flushing_*`. Training and validation crops do not have this same prefix; `--test_prefix flushing` ensures that those crops comprise the test data.
+Flushing held out for testing. `make_boxes.py --test-nta flushing` generates test-set crops in different Flushing neighborhoods with the prefix `flushing_*`. Training and validation crops do not have this same prefix; `--test_prefix flushing` ensures that the test data only comes from those crops.
 
 ```shell
 python data_preprocess/make_boxes.py --n 2400 --min-m 125 --max-m 125 --boroughs queens \
@@ -173,7 +173,7 @@ Files in `_scratch` include ad-hoc work and additional testing. These should not
 
 ## Training
 
-Importantly, all training and evaluation functions call methods directly from Raster2Seq. Ensure the [forked repository](https://github.com/jennahgosciak/Raster2Seq) is updated.
+Importantly, all training and evaluation functions call methods directly from Raster2Seq. Ensure the [forked repository](https://github.com/jennahgosciak/Raster2Seq) is updated. *Note: all of our changes to the model architecture were made directly in this forked repository.*
 
 All training of the Raster2Seq models is done via bash scripts stored in `tools/[model_name]/training/` and `tools/[model_name]/evaluation/` (e.g., `[model_name]` is `raster2seq_original` or `raster2seq_modified`). We separate scripts into model-specific folders and differentiate between training and evaluation. Raster2Seq is trained in two stages: `train_*.sh` scripts implement the first stage of training while `finetune_*.sh` implement the second stage.
 
@@ -187,8 +187,8 @@ All training of the Raster2Seq models is done via bash scripts stored in `tools/
 **Modified Raster2Seq**
 
 
-1. `tools/raster2seq_modified/training/train_osm.sh`: stage 1 for the modified Raster2Seq model, which learns shapes only (polygon vs. line). Note: different settings were used and changed at various points when training different models (e.g., as part of the ablations).
-2. `tools/raster2seq_modified/training/finetune_osm.sh`: stage 2, starts from stage 1 and learns the semantic labels, with a geometry head, label masking, and a Transformer encoder that includes a bidirectional attention layer.
+1. `tools/raster2seq_modified/training/train_osm.sh`: stage 1 for the modified Raster2Seq model, which learns shapes only (polygon vs. line). Note: different settings were used and changed at various points when training each model (e.g., as part of the ablations). There are also some additional files with similar naming conventions that denote when a file was used to train a specific kind of model (e.g., the original Raster2Seq model without buffered inputs).
+2. `tools/raster2seq_modified/training/finetune_osm.sh`: stage 2, starts from the relevant stage 1 checkpoints and learns the semantic labels. This model includes a geometry head, label masking, and a Transformer encoder with a bidirectional attention layer.
 
 The color-threshold baseline does not undergo training and can be found in the `baselines/` folder.
 
@@ -218,7 +218,7 @@ python eval_baseline.py --dataset_root <coco dataset> --vrm_repo ../Vectorizing-
         --per_label --out <output dir>/results.txt --save_dir <output dir>
 ```
 
-For grayscale images, add `--gray --tol 1` (tolerance tuned on the grayscale validation set).
+For grayscale images, add `--gray --tol 1` (this is the best tolerance for the grayscale data based on a short tuning run with the validation grayscale data).
 
 ### RoomFormer
 RoomFormer is on its own [branch](https://github.com/minsung-kim-dev/Vectorizing-Raster-Maps/tree/roomformer-osm) in a folder called `roomformer`. See [`roomformer/README.md`](https://github.com/minsung-kim-dev/Vectorizing-Raster-Maps/blob/roomformer-osm/roomformer/README.md).
